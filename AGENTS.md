@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- No backend, database or server functions: all data lives in the browser's localStorage, keyed by military ID (user requirement: free static-style hosting). Read/write only through `src/lib/armazenamento.ts` and the `useApp`/`useDados` hooks.
+- Business rules (rates, premium days, payment date, shift cycle) live as pure functions in `src/lib/regras.ts`, covered by `src/test/regras.test.ts`; screens never recompute them inline.
+- Dates are `YYYY-MM-DD` strings computed in UTC, so results do not shift with the device time zone.

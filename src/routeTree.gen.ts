@@ -10,33 +10,91 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CalendarioRouteImport } from './routes/calendario'
+import { Route as ExtrasRouteImport } from './routes/extras'
+import { Route as FinanceiroRouteImport } from './routes/financeiro'
+import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as PermutasRouteImport } from './routes/permutas'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CalendarioRoute = CalendarioRouteImport.update({
+  id: '/calendario',
+  path: '/calendario',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExtrasRoute = ExtrasRouteImport.update({
+  id: '/extras',
+  path: '/extras',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinanceiroRoute = FinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerfilRoute = PerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PermutasRoute = PermutasRouteImport.update({
+  id: '/permutas',
+  path: '/permutas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/calendario': typeof CalendarioRoute
+  '/extras': typeof ExtrasRoute
+  '/financeiro': typeof FinanceiroRoute
+  '/perfil': typeof PerfilRoute
+  '/permutas': typeof PermutasRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/calendario': typeof CalendarioRoute
+  '/extras': typeof ExtrasRoute
+  '/financeiro': typeof FinanceiroRoute
+  '/perfil': typeof PerfilRoute
+  '/permutas': typeof PermutasRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/calendario': typeof CalendarioRoute
+  '/extras': typeof ExtrasRoute
+  '/financeiro': typeof FinanceiroRoute
+  '/perfil': typeof PerfilRoute
+  '/permutas': typeof PermutasRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/calendario' | '/extras' | '/financeiro' | '/perfil' | '/permutas'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/calendario' | '/extras' | '/financeiro' | '/perfil' | '/permutas'
+  id:
+    | '__root__'
+    | '/'
+    | '/calendario'
+    | '/extras'
+    | '/financeiro'
+    | '/perfil'
+    | '/permutas'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CalendarioRoute: typeof CalendarioRoute
+  ExtrasRoute: typeof ExtrasRoute
+  FinanceiroRoute: typeof FinanceiroRoute
+  PerfilRoute: typeof PerfilRoute
+  PermutasRoute: typeof PermutasRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +106,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/calendario': {
+      id: '/calendario'
+      path: '/calendario'
+      fullPath: '/calendario'
+      preLoaderRoute: typeof CalendarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/extras': {
+      id: '/extras'
+      path: '/extras'
+      fullPath: '/extras'
+      preLoaderRoute: typeof ExtrasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/financeiro': {
+      id: '/financeiro'
+      path: '/financeiro'
+      fullPath: '/financeiro'
+      preLoaderRoute: typeof FinanceiroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/perfil': {
+      id: '/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/permutas': {
+      id: '/permutas'
+      path: '/permutas'
+      fullPath: '/permutas'
+      preLoaderRoute: typeof PermutasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CalendarioRoute: CalendarioRoute,
+  ExtrasRoute: ExtrasRoute,
+  FinanceiroRoute: FinanceiroRoute,
+  PerfilRoute: PerfilRoute,
+  PermutasRoute: PermutasRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
