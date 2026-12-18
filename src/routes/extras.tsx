@@ -98,8 +98,8 @@ function Extras() {
 
   function salvar(e: FormEvent) {
     e.preventDefault();
-    if (!dataValida(data)) return toast.error("Informe a data do serviço.");
-    if (!horasValidas) return toast.error("Informe a quantidade de horas pagas.");
+    if (!dataValida(data)) { toast.error("Informe a data do serviço."); return; }
+    if (!horasValidas) { toast.error("Informe a quantidade de horas pagas."); return; }
     const noMes = horasNoMes(extras, mesDe(data), editando ?? undefined) + horas;
     if (noMes > config.tetoMensal) {
       toast.warning(

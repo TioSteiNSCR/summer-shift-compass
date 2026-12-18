@@ -39,10 +39,10 @@ function PerfilTela() {
   function salvar(e: FormEvent) {
     e.preventDefault();
     const n = { meta: numeroDe(meta), normal: numeroDe(normal), majorado: numeroDe(majorado), teto: numeroDe(teto) };
-    if (!nome.trim()) return toast.error("Informe o nome de guerra.");
-    if (!dataValida(inicio)) return toast.error("Informe a data de início do ordinário.");
+    if (!nome.trim()) { toast.error("Informe o nome de guerra."); return; }
+    if (!dataValida(inicio)) { toast.error("Informe a data de início do ordinário."); return; }
     if (Object.values(n).some((v) => !Number.isFinite(v) || v < 0) || n.teto <= 0) {
-      return toast.error("Confira os valores numéricos.");
+      { toast.error("Confira os valores numéricos."); return; }
     }
     atualizar((d) => ({
       ...d,
@@ -53,7 +53,7 @@ function PerfilTela() {
   }
 
   function adicionarFeriado() {
-    if (!dataValida(feriado)) return toast.error("Escolha a data do feriado.");
+    if (!dataValida(feriado)) { toast.error("Escolha a data do feriado."); return; }
     atualizar((d) => ({
       ...d,
       config: { ...d.config, feriados: [...new Set([...d.config.feriados, feriado])].sort() },

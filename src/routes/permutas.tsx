@@ -42,8 +42,8 @@ function Permutas() {
 
   function salvar(e: FormEvent) {
     e.preventDefault();
-    if (!colega.trim()) return toast.error("Informe o nome ou a matrícula do colega.");
-    if (!dataValida(dataOriginal)) return toast.error("Informe a data original do serviço.");
+    if (!colega.trim()) { toast.error("Informe o nome ou a matrícula do colega."); return; }
+    if (!dataValida(dataOriginal)) { toast.error("Informe a data original do serviço."); return; }
     const nova: Permuta = {
       id: novoId(),
       tipo,
