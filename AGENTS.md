@@ -32,4 +32,6 @@ use the editor.
 ## Project rules
 - No backend, database or server functions: all data lives in the browser's localStorage, keyed by military ID (user requirement: free static-style hosting). Read/write only through `src/lib/armazenamento.ts` and the `useApp`/`useDados` hooks.
 - Business rules (rates, premium days, payment date, shift cycle) live as pure functions in `src/lib/regras.ts`, covered by `src/test/regras.test.ts`; screens never recompute them inline.
+- The checklist catalog and its summary live in `src/lib/checklist.ts`, covered by `src/test/checklist.test.ts`; item ids are positional, so new items are appended at the end of a category (saved checklists refer to ids).
+- Fields added to the saved data get a zod default in `armazenamento.ts`, so older saved data and backups keep loading.
 - Dates are `YYYY-MM-DD` strings computed in UTC, so results do not shift with the device time zone.

@@ -1,6 +1,8 @@
 // Regras de negócio do controle de extras (CBMPB – Operação Verão).
 // Datas são sempre strings "AAAA-MM-DD" e calculadas em UTC para não variar com o fuso.
 
+import type { ChecklistFeito, RascunhoChecklist } from "./checklist";
+
 export type Classificacao = "normal" | "majorado";
 export type TipoExtra = "obrigatorio" | "voluntario";
 export type Ciclo = "6" | "4";
@@ -46,6 +48,8 @@ export interface Dados {
   config: Config;
   extras: Extra[];
   permutas: Permuta[];
+  checklists: ChecklistFeito[];
+  checklistAtual: RascunhoChecklist | null;
 }
 
 export const CONFIG_PADRAO: Config = {

@@ -9,6 +9,12 @@ const chaveDados = (matricula: string) => `${PREFIXO}:dados:${matricula}`;
 
 const dataISO = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
+const rascunhoChecklist = {
+  posto: z.string(),
+  observacao: z.string(),
+  conferidos: z.record(z.string(), z.number().nonnegative()),
+};
+
 const dadosSchema = z.object({
   perfil: z.object({
     nomeGuerra: z.string(),
@@ -45,6 +51,11 @@ const dadosSchema = z.object({
       status: z.enum(["pendente", "quitada"]),
     }),
   ),
+  // Campos criados depois: têm padrão para que dados e backups antigos continuem abrindo.
+  checklists: z
+    .array(z.object({ id: z.string(), data: dataISO, hora: z.string(), ...rascunhoChecklist }))
+    .default([]),
+  checklistAtual: z.object(rascunhoChecklist).nullable().default(null),
 });
 
 const contasSchema = z.record(z.string(), z.object({ sal: z.string(), hash: z.string() }));
@@ -125,6 +136,8 @@ export async function cadastrarConta(perfil: Perfil, pin: string): Promise<Resul
     config: { ...CONFIG_PADRAO },
     extras: [],
     permutas: [],
+    checklists: [],
+    checklistAtual: null,
   };
   salvarDados(dados);
   localStorage.setItem(CHAVE_SESSAO, matricula);

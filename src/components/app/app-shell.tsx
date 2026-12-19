@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   CalendarDays,
   CirclePlus,
+  ClipboardCheck,
   Flame,
   LayoutDashboard,
   Settings,
@@ -19,6 +20,7 @@ const ITENS = [
   { para: "/extras", curto: "Extra", longo: "Registrar Extra", Icone: CirclePlus },
   { para: "/permutas", curto: "Permutas", longo: "Permutas", Icone: ArrowLeftRight },
   { para: "/financeiro", curto: "Finanças", longo: "Previsão Financeira", Icone: Wallet },
+  { para: "/checklist", curto: "Checklist", longo: "Checklist de Materiais", Icone: ClipboardCheck },
 ] as const;
 
 function Marca() {
@@ -107,13 +109,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Principal"
         className="fixed inset-x-0 bottom-0 z-30 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-6">
           {ITENS.map(({ para, curto, Icone }) => (
             <Link
               key={para}
               to={para}
               activeOptions={{ exact: true }}
-              className="flex flex-col items-center gap-0.5 border-t-2 border-transparent px-1 pb-1 pt-2 text-[11px] font-medium text-muted-foreground"
+              className="flex min-w-0 flex-col items-center gap-0.5 border-t-2 border-transparent px-0.5 pb-1 pt-2 text-[10.5px] font-medium text-muted-foreground"
               activeProps={{ className: "border-ordinario text-foreground font-semibold" }}
             >
               <Icone className="size-5" aria-hidden />
