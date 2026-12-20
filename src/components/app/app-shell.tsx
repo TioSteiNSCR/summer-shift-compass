@@ -2,11 +2,13 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeftRight,
+  Calculator,
   CalendarDays,
   CirclePlus,
   ClipboardCheck,
   Flame,
   LayoutDashboard,
+  Menu,
   Settings,
   Wallet,
 } from "lucide-react";
@@ -14,14 +16,20 @@ import { useApp } from "@/hooks/use-app";
 import { Login } from "./login";
 import { Rodape } from "./ui";
 
-const ITENS = [
-  { para: "/", curto: "Início", longo: "Início / Dashboard", Icone: LayoutDashboard },
-  { para: "/calendario", curto: "Escala", longo: "Calendário & Escala", Icone: CalendarDays },
-  { para: "/extras", curto: "Extra", longo: "Registrar Extra", Icone: CirclePlus },
-  { para: "/permutas", curto: "Permutas", longo: "Permutas", Icone: ArrowLeftRight },
-  { para: "/financeiro", curto: "Finanças", longo: "Previsão Financeira", Icone: Wallet },
-  { para: "/checklist", curto: "Checklist", longo: "Checklist de Materiais", Icone: ClipboardCheck },
+// "barra": aparece na barra inferior do celular; os demais ficam em "Mais".
+export const ITENS = [
+  { para: "/", curto: "Início", longo: "Início / Dashboard", Icone: LayoutDashboard, barra: true },
+  { para: "/calendario", curto: "Escala", longo: "Calendário & Escala", Icone: CalendarDays, barra: true },
+  { para: "/simulacao", curto: "Simulação", longo: "Simulação", Icone: Calculator, barra: true },
+  { para: "/permutas", curto: "Permutas", longo: "Permutas", Icone: ArrowLeftRight, barra: true },
+  { para: "/extras", curto: "Extra", longo: "Registrar Extra", Icone: CirclePlus, barra: false },
+  { para: "/financeiro", curto: "Finanças", longo: "Previsão Financeira", Icone: Wallet, barra: false },
+  { para: "/checklist", curto: "Checklist", longo: "Checklist de Materiais", Icone: ClipboardCheck, barra: false },
 ] as const;
+
+const ABA =
+  "flex min-w-0 flex-col items-center gap-0.5 border-t-2 border-transparent px-1 pb-1 pt-2 text-[11px] font-medium text-muted-foreground";
+const ABA_ATIVA = { className: "border-ordinario text-foreground font-semibold" };
 
 function Marca() {
   return (
@@ -109,19 +117,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Principal"
         className="fixed inset-x-0 bottom-0 z-30 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <div className="grid grid-cols-6">
-          {ITENS.map(({ para, curto, Icone }) => (
-            <Link
-              key={para}
-              to={para}
-              activeOptions={{ exact: true }}
-              className="flex min-w-0 flex-col items-center gap-0.5 border-t-2 border-transparent px-0.5 pb-1 pt-2 text-[10.5px] font-medium text-muted-foreground"
-              activeProps={{ className: "border-ordinario text-foreground font-semibold" }}
-            >
+        <div className="grid grid-cols-5">
+          {ITENS.filter((i) => i.barra).map(({ para, curto, Icone }) => (
+            <Link key={para} to={para} activeOptions={{ exact: true }} className={ABA} activeProps={ABA_ATIVA}>
               <Icone className="size-5" aria-hidden />
               {curto}
             </Link>
           ))}
+          <Link to="/mais" className={ABA} activeProps={ABA_ATIVA}>
+            <Menu className="size-5" aria-hidden />
+            Mais
+          </Link>
         </div>
         <Rodape className="pb-1 text-[10px]" />
       </nav>

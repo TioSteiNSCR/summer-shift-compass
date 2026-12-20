@@ -56,6 +56,7 @@ const dadosSchema = z.object({
     .array(z.object({ id: z.string(), data: dataISO, hora: z.string(), ...rascunhoChecklist }))
     .default([]),
   checklistAtual: z.object(rascunhoChecklist).nullable().default(null),
+  simulacao: z.array(dataISO).default([]),
 });
 
 const contasSchema = z.record(z.string(), z.object({ sal: z.string(), hash: z.string() }));
@@ -138,6 +139,7 @@ export async function cadastrarConta(perfil: Perfil, pin: string): Promise<Resul
     permutas: [],
     checklists: [],
     checklistAtual: null,
+    simulacao: [],
   };
   salvarDados(dados);
   localStorage.setItem(CHAVE_SESSAO, matricula);

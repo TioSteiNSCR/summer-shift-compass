@@ -50,13 +50,15 @@ export interface Dados {
   permutas: Permuta[];
   checklists: ChecklistFeito[];
   checklistAtual: RascunhoChecklist | null;
+  /** Folgas marcadas na simulação (datas AAAA-MM-DD). */
+  simulacao: string[];
 }
 
 export const CONFIG_PADRAO: Config = {
   valorNormal: 15.97,
   valorMajorado: 20.76,
   tetoMensal: 288,
-  ciclo: "6",
+  ciclo: "4",
   feriados: [],
 };
 
@@ -211,6 +213,82 @@ export function horasNoMes(extras: Extra[], mes: string, ignorarId?: string): nu
 
 export function totalPrevisto(extras: Extra[], config: Config): number {
   return Math.round(extras.reduce((s, e) => s + valorExtra(e, config), 0) * 100) / 100;
+}
+
+export const HORAS_PIOR_CENARIO = 16;
+export const HORAS_MELHOR_CENARIO = 20;
+
+export interface CenarioSimulacao {
+  horas: number;
+  obrigatorios: number;
+  voluntarios: number;
+  total: number;
+  acimaDoTeto: boolean;
+}
+
+/** Folga em que ainda dá para simular um extra voluntário (sem extra já registrado). */
+export function folgaSimulavel(
+  dia: string,
+  dados: Pick<Dados, "perfil" | "config" | "extras">,
+): boolean {
+  return (
+    statusDia(dia, dados.perfil.inicioOrdinario, dados.config.ciclo) === "folga" &&
+    !dados.extras.some((e) => e.data === dia)
+  );
+}
+
+function cenario(
+  mes: string,
+  dados: Pick<Dados, "perfil" | "config" | "extras">,
+  simulados: string[],
+  horasPorServico: number,
+): CenarioSimulacao {
+  const { perfil, config, extras } = dados;
+  let horas = 0;
+  let obrigatorios = 0;
+  let voluntarios = 0;
+  // Extras já registrados contam com as horas reais.
+  for (const e of extras) {
+    if (mesDe(e.data) !== mes) continue;
+    horas += e.horas;
+    if (e.tipo === "obrigatorio") obrigatorios += valorExtra(e, config);
+    else voluntarios += valorExtra(e, config);
+  }
+  for (const dia of diasDoMes(mes)) {
+    if (extras.some((e) => e.data === dia)) continue;
+    const status = statusDia(dia, perfil.inicioOrdinario, config.ciclo);
+    const valor = valorExtra(
+      { horas: horasPorServico, classificacao: classificacaoDoDia(dia, config.feriados) },
+      config,
+    );
+    if (status === "extra") {
+      horas += horasPorServico;
+      obrigatorios += valor;
+    } else if (status === "folga" && simulados.includes(dia)) {
+      horas += horasPorServico;
+      voluntarios += valor;
+    }
+  }
+  const centavos = (n: number) => Math.round(n * 100) / 100;
+  return {
+    horas,
+    obrigatorios: centavos(obrigatorios),
+    voluntarios: centavos(voluntarios),
+    total: centavos(obrigatorios + voluntarios),
+    acimaDoTeto: horas > config.tetoMensal,
+  };
+}
+
+/** Simulação do mês: pior cenário (16h por serviço) e melhor cenário (20h por serviço). */
+export function simularMes(
+  mes: string,
+  dados: Pick<Dados, "perfil" | "config" | "extras">,
+  simulados: string[],
+): { pior: CenarioSimulacao; melhor: CenarioSimulacao } {
+  return {
+    pior: cenario(mes, dados, simulados, HORAS_PIOR_CENARIO),
+    melhor: cenario(mes, dados, simulados, HORAS_MELHOR_CENARIO),
+  };
 }
 
 export interface LinhaPrevisao {

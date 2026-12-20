@@ -14,8 +14,10 @@ import { Route as CalendarioRouteImport } from './routes/calendario'
 import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as ExtrasRouteImport } from './routes/extras'
 import { Route as FinanceiroRouteImport } from './routes/financeiro'
+import { Route as MaisRouteImport } from './routes/mais'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PermutasRouteImport } from './routes/permutas'
+import { Route as SimulacaoRouteImport } from './routes/simulacao'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -42,6 +44,11 @@ const FinanceiroRoute = FinanceiroRouteImport.update({
   path: '/financeiro',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MaisRoute = MaisRouteImport.update({
+  id: '/mais',
+  path: '/mais',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PerfilRoute = PerfilRouteImport.update({
   id: '/perfil',
   path: '/perfil',
@@ -52,6 +59,11 @@ const PermutasRoute = PermutasRouteImport.update({
   path: '/permutas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SimulacaoRoute = SimulacaoRouteImport.update({
+  id: '/simulacao',
+  path: '/simulacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -59,8 +71,10 @@ export interface FileRoutesByFullPath {
   '/checklist': typeof ChecklistRoute
   '/extras': typeof ExtrasRoute
   '/financeiro': typeof FinanceiroRoute
+  '/mais': typeof MaisRoute
   '/perfil': typeof PerfilRoute
   '/permutas': typeof PermutasRoute
+  '/simulacao': typeof SimulacaoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -68,8 +82,10 @@ export interface FileRoutesByTo {
   '/checklist': typeof ChecklistRoute
   '/extras': typeof ExtrasRoute
   '/financeiro': typeof FinanceiroRoute
+  '/mais': typeof MaisRoute
   '/perfil': typeof PerfilRoute
   '/permutas': typeof PermutasRoute
+  '/simulacao': typeof SimulacaoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -78,8 +94,10 @@ export interface FileRoutesById {
   '/checklist': typeof ChecklistRoute
   '/extras': typeof ExtrasRoute
   '/financeiro': typeof FinanceiroRoute
+  '/mais': typeof MaisRoute
   '/perfil': typeof PerfilRoute
   '/permutas': typeof PermutasRoute
+  '/simulacao': typeof SimulacaoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -89,8 +107,10 @@ export interface FileRouteTypes {
     | '/checklist'
     | '/extras'
     | '/financeiro'
+    | '/mais'
     | '/perfil'
     | '/permutas'
+    | '/simulacao'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -98,8 +118,10 @@ export interface FileRouteTypes {
     | '/checklist'
     | '/extras'
     | '/financeiro'
+    | '/mais'
     | '/perfil'
     | '/permutas'
+    | '/simulacao'
   id:
     | '__root__'
     | '/'
@@ -107,8 +129,10 @@ export interface FileRouteTypes {
     | '/checklist'
     | '/extras'
     | '/financeiro'
+    | '/mais'
     | '/perfil'
     | '/permutas'
+    | '/simulacao'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -117,8 +141,10 @@ export interface RootRouteChildren {
   ChecklistRoute: typeof ChecklistRoute
   ExtrasRoute: typeof ExtrasRoute
   FinanceiroRoute: typeof FinanceiroRoute
+  MaisRoute: typeof MaisRoute
   PerfilRoute: typeof PerfilRoute
   PermutasRoute: typeof PermutasRoute
+  SimulacaoRoute: typeof SimulacaoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -158,6 +184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FinanceiroRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mais': {
+      id: '/mais'
+      path: '/mais'
+      fullPath: '/mais'
+      preLoaderRoute: typeof MaisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/perfil': {
       id: '/perfil'
       path: '/perfil'
@@ -172,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PermutasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/simulacao': {
+      id: '/simulacao'
+      path: '/simulacao'
+      fullPath: '/simulacao'
+      preLoaderRoute: typeof SimulacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -181,8 +221,10 @@ const rootRouteChildren: RootRouteChildren = {
   ChecklistRoute: ChecklistRoute,
   ExtrasRoute: ExtrasRoute,
   FinanceiroRoute: FinanceiroRoute,
+  MaisRoute: MaisRoute,
   PerfilRoute: PerfilRoute,
   PermutasRoute: PermutasRoute,
+  SimulacaoRoute: SimulacaoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

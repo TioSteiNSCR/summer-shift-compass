@@ -5,6 +5,7 @@ import {
   ehMajorado,
   previsao,
   saldosPermutas,
+  simularMes,
   statusDia,
   valorExtra,
   type Extra,
@@ -93,5 +94,49 @@ describe("saldo de permutas", () => {
       ["Silva", 2],
       ["Souza", -1],
     ]);
+  });
+});
+
+describe("simulação do mês", () => {
+  // Ciclo de 4 dias a partir de 19/12/2026: extras obrigatórios em 21 (seg), 25 (feriado) e 29 (ter).
+  const base = {
+    perfil: { nomeGuerra: "A", matricula: "1", ala: "1" as const, inicioOrdinario: "2026-12-19", meta: 0 },
+    config: { ...CONFIG_PADRAO, ciclo: "4" as const },
+    extras: [] as Extra[],
+  };
+  it("ciclo padrão para novos cadastros é o de 4 dias", () => {
+    expect(CONFIG_PADRAO.ciclo).toBe("4");
+  });
+  it("sem folgas marcadas: só os extras obrigatórios, a 16h (pior) e 20h (melhor)", () => {
+    const { pior, melhor } = simularMes("2026-12", base, []);
+    expect(pior).toMatchObject({ horas: 48, obrigatorios: 843.2, voluntarios: 0, total: 843.2 });
+    expect(melhor).toMatchObject({ horas: 60, obrigatorios: 1054, voluntarios: 0, total: 1054 });
+  });
+  it("folgas marcadas entram como voluntários, com o valor do dia (majorado ou normal)", () => {
+    // 20/12 é domingo (majorado) e 22/12 é terça (normal).
+    const { pior, melhor } = simularMes("2026-12", base, ["2026-12-20", "2026-12-22"]);
+    expect(pior).toMatchObject({ horas: 80, voluntarios: 587.68, total: 1430.88 });
+    expect(melhor).toMatchObject({ horas: 100, voluntarios: 734.6, total: 1788.6 });
+  });
+  it("dia que não é folga não entra na simulação", () => {
+    const { pior } = simularMes("2026-12", base, ["2026-12-23"]);
+    expect(pior.voluntarios).toBe(0);
+  });
+  it("extra já registrado conta com as horas reais nos dois cenários", () => {
+    const extras: Extra[] = [
+      { id: "x", data: "2026-12-21", local: "", tipo: "obrigatorio", horas: 18, classificacao: "normal" },
+    ];
+    const { pior, melhor } = simularMes("2026-12", { ...base, extras }, []);
+    expect(pior.horas).toBe(18 + 32);
+    expect(melhor.horas).toBe(18 + 40);
+    expect(pior.obrigatorios).toBe(875.14); // 18h reais (287,46) + 16h normal (255,52) + 16h majorado (332,16)
+  });
+  it("alerta quando passa de 288h no mês", () => {
+    const folgas = Array.from({ length: 31 }, (_, i) => `2027-01-${String(i + 1).padStart(2, "0")}`);
+    const { pior, melhor } = simularMes("2027-01", base, folgas);
+    // Janeiro/2027: 8 extras obrigatórios + 16 folgas = 24 serviços.
+    expect(pior).toMatchObject({ horas: 384, acimaDoTeto: true });
+    expect(melhor.acimaDoTeto).toBe(true);
+    expect(simularMes("2027-01", base, []).melhor.acimaDoTeto).toBe(false);
   });
 });
