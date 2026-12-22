@@ -34,7 +34,7 @@ import {
   nomeMes,
   numeroDe,
   somarMes,
-  statusDia,
+  statusDoDia,
   valorExtra,
   type StatusDia,
 } from "@/lib/regras";
@@ -102,7 +102,7 @@ function Calendario() {
             <div key={`v${i}`} />
           ))}
           {dias.map((dia) => {
-            const status = statusDia(dia, perfil.inicioOrdinario, config.ciclo);
+            const status = statusDoDia(dia, dados);
             const majorado = ehMajorado(dia, config.feriados);
             const horas = extras.filter((e) => e.data === dia).reduce((s, e) => s + e.horas, 0);
             const temPermuta = permutas.some((p) => p.dataOriginal === dia);
@@ -172,7 +172,7 @@ function Calendario() {
 function DiaDialog({ dia, aoFechar }: { dia: string; aoFechar: () => void }) {
   const { dados, atualizar } = useDados();
   const { perfil, config } = dados;
-  const status = statusDia(dia, perfil.inicioOrdinario, config.ciclo);
+  const status = statusDoDia(dia, dados);
   const majorado = ehMajorado(dia, config.feriados);
   const existente = dados.extras.find((e) => e.data === dia);
   const permutasDoDia = dados.permutas.filter((p) => p.dataOriginal === dia);

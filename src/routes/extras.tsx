@@ -28,7 +28,7 @@ import {
   mesDe,
   nomeMes,
   numeroDe,
-  statusDia,
+  statusDoDia,
   valorExtra,
   type Dados,
   type Extra,
@@ -62,7 +62,7 @@ function sugestao(data: string, dados: Dados): Pick<ValoresExtra, "classificacao
   return {
     classificacao: classificacaoDoDia(data, dados.config.feriados),
     tipo:
-      statusDia(data, dados.perfil.inicioOrdinario, dados.config.ciclo) === "extra"
+      statusDoDia(data, dados) === "extra"
         ? "obrigatorio"
         : "voluntario",
   };

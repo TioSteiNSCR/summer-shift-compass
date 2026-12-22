@@ -15,7 +15,7 @@ import {
   mesDe,
   nomeMes,
   previsao,
-  statusDia,
+  statusDoDia,
   totalPrevisto,
 } from "@/lib/regras";
 
@@ -37,13 +37,13 @@ function Inicio() {
   const pct = (horas / config.tetoMensal) * 100;
   const doMes = extras.filter((e) => mesDe(e.data) === mes);
   const ordinarios = diasDoMes(mes).filter(
-    (d) => statusDia(d, perfil.inicioOrdinario, config.ciclo) === "ordinario",
+    (d) => statusDoDia(d, dados) === "ordinario",
   ).length;
   const pendentes = permutas.filter((p) => p.status === "pendente").length;
   const linhas = previsao(extras, config);
   const total = totalPrevisto(extras, config);
   const falta = Math.max(0, perfil.meta - total);
-  const statusHoje = statusDia(hoje, perfil.inicioOrdinario, config.ciclo);
+  const statusHoje = statusDoDia(hoje, dados);
 
   const contadores = [
     { rotulo: "Ordinários", valor: ordinarios, cor: "border-ordinario" },

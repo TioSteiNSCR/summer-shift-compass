@@ -1,4 +1,5 @@
-// Persistência 100% local (localStorage), isolada por matrícula. Só roda no navegador.
+// Dados do aparelho (localStorage), isolados por matrícula. Só roda no navegador.
+// A cópia na nuvem é feita por nuvem.ts e sincronizacao.ts.
 import { z } from "zod";
 import { CONFIG_PADRAO, type Dados, type Perfil } from "./regras";
 
@@ -57,6 +58,10 @@ const dadosSchema = z.object({
     .default([]),
   checklistAtual: z.object(rascunhoChecklist).nullable().default(null),
   simulacao: z.array(dataISO).default([]),
+  trocas: z
+    .array(z.object({ data: dataISO, status: z.enum(["ordinario", "folga", "extra"]) }))
+    .default([]),
+  nuvem: z.record(z.string(), z.object({ id: z.string(), assinatura: z.string() })).default({}),
 });
 
 const contasSchema = z.record(z.string(), z.object({ sal: z.string(), hash: z.string() }));
@@ -67,6 +72,9 @@ const backupSchema = z.object({
   matricula: z.string(),
   dados: dadosSchema,
 });
+
+/** O login da nuvem não aceita menos que isso. */
+export const PIN_MINIMO = 6;
 
 export type Resultado<T> = { ok: true; valor: T } | { ok: false; erro: string };
 
@@ -121,28 +129,49 @@ export function encerrarSessao(): void {
   localStorage.removeItem(CHAVE_SESSAO);
 }
 
-export async function cadastrarConta(perfil: Perfil, pin: string): Promise<Resultado<Dados>> {
-  const matricula = normalizarMatricula(perfil.matricula);
-  if (!matricula) return { ok: false, erro: "Informe a matrícula." };
-  if (pin.length < 4) return { ok: false, erro: "O PIN precisa ter pelo menos 4 caracteres." };
+export function iniciarSessao(matricula: string): void {
+  localStorage.setItem(CHAVE_SESSAO, matricula);
+}
+
+export function contaLocalExiste(matricula: string): boolean {
+  return Boolean(lerContas()[matricula]);
+}
+
+/** Grava (ou troca) o PIN usado para entrar neste aparelho, inclusive sem internet. */
+export async function salvarContaLocal(matricula: string, pin: string): Promise<void> {
   const contas = lerContas();
-  if (contas[matricula]) {
-    return { ok: false, erro: "Esta matrícula já está cadastrada neste dispositivo." };
-  }
   const sal = novoId();
   contas[matricula] = { sal, hash: await hashPin(pin, sal) };
   localStorage.setItem(CHAVE_CONTAS, JSON.stringify(contas));
-  const dados: Dados = {
-    perfil: { ...perfil, matricula },
+}
+
+export function dadosNovos(perfil: Perfil): Dados {
+  return {
+    perfil,
     config: { ...CONFIG_PADRAO },
     extras: [],
     permutas: [],
     checklists: [],
     checklistAtual: null,
     simulacao: [],
+    trocas: [],
+    nuvem: {},
   };
+}
+
+export async function cadastrarConta(perfil: Perfil, pin: string): Promise<Resultado<Dados>> {
+  const matricula = normalizarMatricula(perfil.matricula);
+  if (!matricula) return { ok: false, erro: "Informe a matrícula." };
+  if (pin.length < PIN_MINIMO) {
+    return { ok: false, erro: `O PIN precisa ter pelo menos ${PIN_MINIMO} caracteres.` };
+  }
+  if (contaLocalExiste(matricula)) {
+    return { ok: false, erro: "Esta matrícula já está cadastrada neste dispositivo. Use Entrar." };
+  }
+  await salvarContaLocal(matricula, pin);
+  const dados = dadosNovos({ ...perfil, matricula });
   salvarDados(dados);
-  localStorage.setItem(CHAVE_SESSAO, matricula);
+  iniciarSessao(matricula);
   return { ok: true, valor: dados };
 }
 

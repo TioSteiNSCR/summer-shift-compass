@@ -21,7 +21,7 @@ import {
   nomeMes,
   simularMes,
   somarMes,
-  statusDia,
+  statusDoDia,
 } from "@/lib/regras";
 
 export const Route = createFileRoute("/simulacao")({
@@ -98,7 +98,7 @@ function Simulacao() {
             <div key={`v${i}`} />
           ))}
           {dias.map((dia) => {
-            const status = statusDia(dia, perfil.inicioOrdinario, config.ciclo);
+            const status = statusDoDia(dia, dados);
             const majorado = ehMajorado(dia, config.feriados);
             const horas = extras.filter((e) => e.data === dia).reduce((s, e) => s + e.horas, 0);
             const temPermuta = permutas.some((p) => p.dataOriginal === dia);

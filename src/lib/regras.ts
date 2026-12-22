@@ -52,7 +52,42 @@ export interface Dados {
   checklistAtual: RascunhoChecklist | null;
   /** Folgas marcadas na simulação (datas AAAA-MM-DD). */
   simulacao: string[];
+  /** Dias da escala alterados por permutas aceitas na nuvem. */
+  trocas: Troca[];
+  /** Extras já enviados à nuvem: id local -> id na nuvem e conteúdo enviado. */
+  nuvem: MapaNuvem;
 }
+
+export interface Troca {
+  data: string;
+  status: StatusDia;
+}
+
+export type MapaNuvem = Record<string, { id: string; assinatura: string }>;
+
+/** Permuta entre dois militares cadastrados na nuvem. */
+export interface PermutaNuvem {
+  id: string;
+  solicitante: string;
+  destino: string;
+  /** Dia cedido: serviço do solicitante que o militar de destino assume. */
+  dataOrigem: string;
+  /** Dia de compensação: serviço do militar de destino que o solicitante assume. */
+  dataPagamento: string;
+  tipo: "ordinario" | "obrigatorio";
+  status: "pendente" | "aceita" | "recusada";
+  criadoEm: string;
+}
+
+export interface Militar {
+  matricula: string;
+  nomeGuerra: string;
+  ala: "1" | "2";
+  inicioOrdinario: string;
+  ciclo: Ciclo;
+}
+
+export type Situacao = "ordinario" | "extra" | "voluntario" | "folga" | "sem-escala";
 
 export const CONFIG_PADRAO: Config = {
   valorNormal: 15.97,
@@ -194,6 +229,61 @@ export function statusDia(iso: string, inicioOrdinario: string, ciclo: Ciclo): S
   return sequencia[diff % sequencia.length] ?? null;
 }
 
+type Escala = {
+  perfil: Pick<Perfil, "inicioOrdinario">;
+  config: Pick<Config, "ciclo">;
+  trocas?: Troca[];
+};
+
+/** Situação do dia já com as permutas aceitas: a troca vale mais que o ciclo. */
+export function statusDoDia(iso: string, dados: Escala): StatusDia | null {
+  let status = statusDia(iso, dados.perfil.inicioOrdinario, dados.config.ciclo);
+  for (const t of dados.trocas ?? []) {
+    if (t.data === iso) status = t.status;
+  }
+  return status;
+}
+
+/**
+ * Efeito das permutas aceitas na escala de um militar: quem cede fica de folga no dia cedido
+ * e assume o serviço no dia de compensação; com o militar de destino acontece o inverso.
+ */
+export function trocasDe(matricula: string, permutas: PermutaNuvem[]): Troca[] {
+  const trocas: Troca[] = [];
+  const aceitas = permutas
+    .filter((p) => p.status === "aceita")
+    .sort((a, b) => a.criadoEm.localeCompare(b.criadoEm));
+  for (const p of aceitas) {
+    const servico: StatusDia = p.tipo === "ordinario" ? "ordinario" : "extra";
+    const cedeu = p.solicitante === matricula;
+    if (!cedeu && p.destino !== matricula) continue;
+    if (dataValida(p.dataOrigem)) {
+      trocas.push({ data: p.dataOrigem, status: cedeu ? "folga" : servico });
+    }
+    if (dataValida(p.dataPagamento)) {
+      trocas.push({ data: p.dataPagamento, status: cedeu ? servico : "folga" });
+    }
+  }
+  return trocas;
+}
+
+/** Em que grupo o militar aparece no "Escalados do Dia". */
+export function situacaoNoDia(
+  iso: string,
+  militar: Militar,
+  permutas: PermutaNuvem[],
+  fezVoluntario: boolean,
+): Situacao {
+  const status = statusDoDia(iso, {
+    perfil: { inicioOrdinario: militar.inicioOrdinario },
+    config: { ciclo: militar.ciclo },
+    trocas: trocasDe(militar.matricula, permutas),
+  });
+  if (status === "ordinario" || status === "extra") return status;
+  if (fezVoluntario) return "voluntario";
+  return status === "folga" ? "folga" : "sem-escala";
+}
+
 export function valorHora(classificacao: Classificacao, config: Config): number {
   return classificacao === "majorado" ? config.valorMajorado : config.valorNormal;
 }
@@ -226,24 +316,26 @@ export interface CenarioSimulacao {
   acimaDoTeto: boolean;
 }
 
+type DadosSimulacao = Pick<Dados, "perfil" | "config" | "extras"> & { trocas?: Troca[] };
+
 /** Folga em que ainda dá para simular um extra voluntário (sem extra já registrado). */
 export function folgaSimulavel(
   dia: string,
-  dados: Pick<Dados, "perfil" | "config" | "extras">,
+  dados: DadosSimulacao,
 ): boolean {
   return (
-    statusDia(dia, dados.perfil.inicioOrdinario, dados.config.ciclo) === "folga" &&
+    statusDoDia(dia, dados) === "folga" &&
     !dados.extras.some((e) => e.data === dia)
   );
 }
 
 function cenario(
   mes: string,
-  dados: Pick<Dados, "perfil" | "config" | "extras">,
+  dados: DadosSimulacao,
   simulados: string[],
   horasPorServico: number,
 ): CenarioSimulacao {
-  const { perfil, config, extras } = dados;
+  const { config, extras } = dados;
   let horas = 0;
   let obrigatorios = 0;
   let voluntarios = 0;
@@ -256,7 +348,7 @@ function cenario(
   }
   for (const dia of diasDoMes(mes)) {
     if (extras.some((e) => e.data === dia)) continue;
-    const status = statusDia(dia, perfil.inicioOrdinario, config.ciclo);
+    const status = statusDoDia(dia, dados);
     const valor = valorExtra(
       { horas: horasPorServico, classificacao: classificacaoDoDia(dia, config.feriados) },
       config,
@@ -282,7 +374,7 @@ function cenario(
 /** Simulação do mês: pior cenário (16h por serviço) e melhor cenário (20h por serviço). */
 export function simularMes(
   mes: string,
-  dados: Pick<Dados, "perfil" | "config" | "extras">,
+  dados: DadosSimulacao,
   simulados: string[],
 ): { pior: CenarioSimulacao; melhor: CenarioSimulacao } {
   return {
