@@ -4,8 +4,8 @@ Pedido de 20/12 (arquivo "Crie/atualize a aplicação web completa"):
 
 - [x] Simulação: seletor de mês, folgas marcáveis, pior (16h) e melhor (20h) cenário em 3 cards, alerta de 288h, "Limpar Simulação" — não depende da nuvem.
 - [x] Ciclo de 4 dias como padrão para novos cadastros.
-- [ ] Conexão com o Supabase do usuário + sincronização no login — decidido em 20/12: login protegido (Supabase Auth por matrícula, PIN 6+, cada militar só altera os próprios dados). Script entregue (docs/supabase-configuracao.sql). Aguarda o usuário rodar o script e desligar a confirmação de e-mail no Supabase dele; depois, construir e testar o código do app.
-- [ ] Permutas automáticas entre militares (solicitar, aceitar, recusar) — depende da nuvem.
-- [ ] Escalados do Dia (todos os militares por situação) — depende da nuvem.
+- [ ] Conexão com o Supabase do usuário + sincronização no login — código pronto em 21/12 (login protegido). O usuário rodou o script; falta ele desligar "Confirm email" no Supabase (o app detecta e, enquanto isso, funciona só no aparelho). Depois: testar no banco dele com uma matrícula de teste.
+- [ ] Permutas automáticas entre militares (solicitar, aceitar, recusar) — construído; falta testar no banco real.
+- [ ] Escalados do Dia (todos os militares por situação) — construído; falta testar no banco real.
 - [x] Navegação do celular: Início, Escala, Simulação, Permutas e "Mais" (Registrar Extra, Finanças, Checklist, Perfil).
-- [ ] Colocar "Escalados do Dia" na barra quando a nuvem estiver pronta.
+- [x] "Escalados do Dia" na barra do celular (aba "Do Dia").

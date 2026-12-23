@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CalendarioRouteImport } from './routes/calendario'
 import { Route as ChecklistRouteImport } from './routes/checklist'
+import { Route as EscaladosRouteImport } from './routes/escalados'
 import { Route as ExtrasRouteImport } from './routes/extras'
 import { Route as FinanceiroRouteImport } from './routes/financeiro'
 import { Route as MaisRouteImport } from './routes/mais'
@@ -32,6 +33,11 @@ const CalendarioRoute = CalendarioRouteImport.update({
 const ChecklistRoute = ChecklistRouteImport.update({
   id: '/checklist',
   path: '/checklist',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EscaladosRoute = EscaladosRouteImport.update({
+  id: '/escalados',
+  path: '/escalados',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExtrasRoute = ExtrasRouteImport.update({
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/calendario': typeof CalendarioRoute
   '/checklist': typeof ChecklistRoute
+  '/escalados': typeof EscaladosRoute
   '/extras': typeof ExtrasRoute
   '/financeiro': typeof FinanceiroRoute
   '/mais': typeof MaisRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/calendario': typeof CalendarioRoute
   '/checklist': typeof ChecklistRoute
+  '/escalados': typeof EscaladosRoute
   '/extras': typeof ExtrasRoute
   '/financeiro': typeof FinanceiroRoute
   '/mais': typeof MaisRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/calendario': typeof CalendarioRoute
   '/checklist': typeof ChecklistRoute
+  '/escalados': typeof EscaladosRoute
   '/extras': typeof ExtrasRoute
   '/financeiro': typeof FinanceiroRoute
   '/mais': typeof MaisRoute
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/'
     | '/calendario'
     | '/checklist'
+    | '/escalados'
     | '/extras'
     | '/financeiro'
     | '/mais'
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/'
     | '/calendario'
     | '/checklist'
+    | '/escalados'
     | '/extras'
     | '/financeiro'
     | '/mais'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/'
     | '/calendario'
     | '/checklist'
+    | '/escalados'
     | '/extras'
     | '/financeiro'
     | '/mais'
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CalendarioRoute: typeof CalendarioRoute
   ChecklistRoute: typeof ChecklistRoute
+  EscaladosRoute: typeof EscaladosRoute
   ExtrasRoute: typeof ExtrasRoute
   FinanceiroRoute: typeof FinanceiroRoute
   MaisRoute: typeof MaisRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/checklist'
       fullPath: '/checklist'
       preLoaderRoute: typeof ChecklistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/escalados': {
+      id: '/escalados'
+      path: '/escalados'
+      fullPath: '/escalados'
+      preLoaderRoute: typeof EscaladosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/extras': {
@@ -219,6 +239,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CalendarioRoute: CalendarioRoute,
   ChecklistRoute: ChecklistRoute,
+  EscaladosRoute: EscaladosRoute,
   ExtrasRoute: ExtrasRoute,
   FinanceiroRoute: FinanceiroRoute,
   MaisRoute: MaisRoute,

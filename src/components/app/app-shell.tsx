@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Menu,
   Settings,
+  Users,
   Wallet,
 } from "lucide-react";
 import { useApp } from "@/hooks/use-app";
@@ -20,6 +21,7 @@ import { Rodape } from "./ui";
 export const ITENS = [
   { para: "/", curto: "Início", longo: "Início / Dashboard", Icone: LayoutDashboard, barra: true },
   { para: "/calendario", curto: "Escala", longo: "Calendário & Escala", Icone: CalendarDays, barra: true },
+  { para: "/escalados", curto: "Do Dia", longo: "Escalados do Dia", Icone: Users, barra: true },
   { para: "/simulacao", curto: "Simulação", longo: "Simulação", Icone: Calculator, barra: true },
   { para: "/permutas", curto: "Permutas", longo: "Permutas", Icone: ArrowLeftRight, barra: true },
   { para: "/extras", curto: "Extra", longo: "Registrar Extra", Icone: CirclePlus, barra: false },
@@ -28,7 +30,7 @@ export const ITENS = [
 ] as const;
 
 const ABA =
-  "flex min-w-0 flex-col items-center gap-0.5 border-t-2 border-transparent px-1 pb-1 pt-2 text-[11px] font-medium text-muted-foreground";
+  "flex min-w-0 flex-col items-center gap-0.5 border-t-2 border-transparent px-0.5 pb-1 pt-2 text-[11px] font-medium text-muted-foreground";
 const ABA_ATIVA = { className: "border-ordinario text-foreground font-semibold" };
 
 function Marca() {
@@ -117,7 +119,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Principal"
         className="fixed inset-x-0 bottom-0 z-30 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-6">
           {ITENS.filter((i) => i.barra).map(({ para, curto, Icone }) => (
             <Link key={para} to={para} activeOptions={{ exact: true }} className={ABA} activeProps={ABA_ATIVA}>
               <Icone className="size-5" aria-hidden />

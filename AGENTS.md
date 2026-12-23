@@ -31,7 +31,9 @@ use the editor.
 
 ## Project rules
 - No server functions (user requirement: free static-style hosting). Device data lives in localStorage keyed by military ID, read/written only through `src/lib/armazenamento.ts` and the `useApp`/`useDados` hooks.
-- Cloud sync (decided by the user, not built yet) uses the user's own Supabase from the browser with the publishable key only: Supabase Auth sign-in per military ID plus the RLS rules in `docs/supabase-configuracao.sql`; never open tables to `anon` and never store PIN hashes in app tables.
+- Cloud sync uses the user's own Supabase from the browser with the publishable key only (`src/lib/nuvem.ts`, client created lazily, never at module scope): Supabase Auth sign-in per military ID plus the RLS rules in `docs/supabase-configuracao.sql`; never open tables to `anon` and never store PIN hashes in app tables.
+- The device stays the working copy and the cloud a synced copy: merge and send decisions are pure functions in `src/lib/sincronizacao.ts` (covered by `src/test/nuvem.test.ts`), and `useApp` runs every cloud read and write through one queue so they never overlap and duplicate rows.
+- Screens read the schedule with `statusDoDia(dia, dados)`, which applies accepted swaps; `statusDia` is only the raw cycle.
 - Business rules (rates, premium days, payment date, shift cycle) live as pure functions in `src/lib/regras.ts`, covered by `src/test/regras.test.ts`; screens never recompute them inline.
 - The checklist catalog and its summary live in `src/lib/checklist.ts`, covered by `src/test/checklist.test.ts`; item ids are positional, so new items are appended at the end of a category (saved checklists refer to ids).
 - Fields added to the saved data get a zod default in `armazenamento.ts`, so older saved data and backups keep loading.

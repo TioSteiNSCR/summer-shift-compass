@@ -1,13 +1,23 @@
 import { useState, type FormEvent } from "react";
 import { Flame } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useApp } from "@/hooks/use-app";
+import { useApp, type RespostaAcesso } from "@/hooks/use-app";
+import { PIN_MINIMO } from "@/lib/armazenamento";
 import { dataValida, numeroDe } from "@/lib/regras";
 import { Campo, Rodape, Segmentado } from "./ui";
 
 export function Login() {
-  const { entrar, cadastrar } = useApp();
+  const { entrar, cadastrar, enviarParaNuvem, entrarSoLocal } = useApp();
   const [modo, setModo] = useState<"entrar" | "cadastrar">("entrar");
   const [matricula, setMatricula] = useState("");
   const [pin, setPin] = useState("");
@@ -17,28 +27,52 @@ export function Login() {
   const [meta, setMeta] = useState("9000,00");
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [convite, setConvite] = useState(false);
+  const [pinNuvem, setPinNuvem] = useState("");
+  const pinCurto = pin.length < PIN_MINIMO;
 
-  async function enviar(e: FormEvent) {
-    e.preventDefault();
+  function tratar(r: RespostaAcesso) {
+    if (r.tipo === "oferecer-nuvem") setConvite(true);
+    else if (r.tipo === "erro") setErro(r.erro);
+  }
+
+  async function executar(acao: () => Promise<RespostaAcesso>) {
     setErro(null);
     setEnviando(true);
-    let falha: string | null;
+    try {
+      tratar(await acao());
+    } catch {
+      setErro("Algo deu errado. Tente de novo.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  function enviar(e: FormEvent) {
+    e.preventDefault();
     if (modo === "entrar") {
-      falha = await entrar(matricula, pin);
-    } else {
-      const valorMeta = numeroDe(meta);
-      if (!nome.trim()) falha = "Informe o nome de guerra.";
-      else if (!dataValida(inicio)) falha = "Informe a data de início do ordinário.";
-      else if (!Number.isFinite(valorMeta) || valorMeta < 0) falha = "Informe uma meta válida.";
-      else {
-        falha = await cadastrar(
+      void executar(() => entrar(matricula, pin));
+      return;
+    }
+    const valorMeta = numeroDe(meta);
+    if (!nome.trim()) setErro("Informe o nome de guerra.");
+    else if (!dataValida(inicio)) setErro("Informe a data de início do ordinário.");
+    else if (!Number.isFinite(valorMeta) || valorMeta < 0) setErro("Informe uma meta válida.");
+    else {
+      void executar(() =>
+        cadastrar(
           { nomeGuerra: nome.trim(), matricula, ala, inicioOrdinario: inicio, meta: valorMeta },
           pin,
-        );
-      }
+        ),
+      );
     }
-    setErro(falha);
-    setEnviando(false);
+  }
+
+  function responderConvite(aceitou: boolean) {
+    setConvite(false);
+    void executar(() =>
+      aceitou ? enviarParaNuvem(matricula, pinCurto ? pinNuvem : pin) : entrarSoLocal(matricula, pin),
+    );
   }
 
   return (
@@ -106,7 +140,7 @@ export function Login() {
               onChange={(e) => setPin(e.target.value)}
               autoComplete={modo === "entrar" ? "current-password" : "new-password"}
               required
-              minLength={4}
+              minLength={modo === "entrar" ? 4 : PIN_MINIMO}
               className="h-11 text-base"
             />
           </Campo>
@@ -155,11 +189,49 @@ export function Login() {
             {modo === "entrar" ? "Entrar" : "Criar cadastro"}
           </Button>
           <p className="text-center text-xs text-muted-foreground">
-            Seus dados ficam salvos neste dispositivo. Use a opção Backup para salvar ou transferir
-            para outro celular.
+            Seus dados ficam salvos neste dispositivo e na nuvem, para abrir em outro celular com a
+            mesma matrícula e PIN. A opção Backup continua disponível.
           </p>
         </form>
       </div>
+
+      <AlertDialog open={convite} onOpenChange={(aberto) => (aberto ? null : setConvite(false))}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Salvar na nuvem?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Sua matrícula ainda não está salva na nuvem. Deseja criar seu cadastro online e
+              sincronizar os dados deste dispositivo automaticamente?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {pinCurto ? (
+            <Campo rotulo={`Novo PIN (mínimo de ${PIN_MINIMO} caracteres)`} htmlFor="pin-nuvem">
+              <Input
+                id="pin-nuvem"
+                type="password"
+                value={pinNuvem}
+                onChange={(e) => setPinNuvem(e.target.value)}
+                autoComplete="new-password"
+                className="h-11 text-base"
+              />
+              <p className="text-xs text-muted-foreground">
+                A nuvem não aceita PIN curto. Este novo PIN passa a valer também neste aparelho.
+              </p>
+            </Campo>
+          ) : null}
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => responderConvite(false)}>
+              Agora não
+            </AlertDialogCancel>
+            <Button
+              onClick={() => responderConvite(true)}
+              disabled={pinCurto && pinNuvem.length < PIN_MINIMO}
+            >
+              Sim, sincronizar
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <Rodape className="pb-4 text-primary-foreground/60" />
     </div>
   );

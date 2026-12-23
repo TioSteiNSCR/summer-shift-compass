@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, RotateCcw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { PermutasNuvem } from "@/components/app/permutas-nuvem";
 import { Campo, Cartao, Segmentado, Selo, Titulo } from "@/components/app/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,15 @@ import {
 } from "@/lib/regras";
 
 export const Route = createFileRoute("/permutas")({
+  // Vindos do "Escalados do Dia": colega e dia já preenchidos no pedido.
+  validateSearch: (s: Record<string, unknown>): { para?: string; dia?: string } => {
+    const para = s["para"];
+    const dia = s["dia"];
+    return {
+      ...(typeof para === "string" || typeof para === "number" ? { para: String(para) } : {}),
+      ...(typeof dia === "string" && dataValida(dia) ? { dia } : {}),
+    };
+  },
   head: () =>
     cabecalho(
       "Permutas",
@@ -31,6 +41,7 @@ function plural(n: number) {
 
 function Permutas() {
   const { dados, atualizar } = useDados();
+  const busca = Route.useSearch();
   const [tipo, setTipo] = useState<Permuta["tipo"]>("ordinario");
   const [direcao, setDirecao] = useState<Permuta["direcao"]>("cobri");
   const [colega, setColega] = useState("");
@@ -79,6 +90,17 @@ function Permutas() {
   return (
     <div className="space-y-4">
       <Titulo titulo="Permutas" descricao="Trocas de serviço com colegas e o saldo de cada um." />
+
+      <PermutasNuvem
+        key={`${busca.para ?? ""}-${busca.dia ?? ""}`}
+        {...(busca.para ? { para: busca.para } : {})}
+        {...(busca.dia ? { dia: busca.dia } : {})}
+      />
+
+      <h2 className="pt-2 text-xl font-bold uppercase">Controle manual</h2>
+      <p className="-mt-3 text-sm text-muted-foreground">
+        Anotações suas, para trocas combinadas fora do aplicativo. Ficam só neste aparelho.
+      </p>
 
       <Cartao>
         <h2 className="text-xl font-bold uppercase">Resumo por colega</h2>
